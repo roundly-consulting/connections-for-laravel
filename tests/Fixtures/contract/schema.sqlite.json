@@ -1,0 +1,138 @@
+{
+    "connections": {
+        "columns": [
+            {
+                "name": "id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": true
+            },
+            {
+                "name": "connector_type",
+                "type": "varchar",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "connector_id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "connectable_type",
+                "type": "varchar",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "connectable_id",
+                "type": "integer",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "permissions",
+                "type": "text",
+                "nullable": false,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "status",
+                "type": "varchar",
+                "nullable": false,
+                "default": "'accepted'",
+                "auto_increment": false
+            },
+            {
+                "name": "meta",
+                "type": "text",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "expires_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "created_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "updated_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            },
+            {
+                "name": "deleted_at",
+                "type": "datetime",
+                "nullable": true,
+                "default": null,
+                "auto_increment": false
+            }
+        ],
+        "indexes": [
+            {
+                "name": "connections_connectable_type_connectable_id_index",
+                "columns": [
+                    "connectable_type",
+                    "connectable_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "connections_connector_type_connector_id_index",
+                "columns": [
+                    "connector_type",
+                    "connector_id"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "connections_morph_unique",
+                "columns": [
+                    "connector_type",
+                    "connector_id",
+                    "connectable_type",
+                    "connectable_id"
+                ],
+                "unique": true,
+                "primary": false
+            },
+            {
+                "name": "connections_status_index",
+                "columns": [
+                    "status"
+                ],
+                "unique": false,
+                "primary": false
+            },
+            {
+                "name": "primary",
+                "columns": [
+                    "id"
+                ],
+                "unique": true,
+                "primary": true
+            }
+        ],
+        "foreign_keys": []
+    }
+}

@@ -1,0 +1,290 @@
+{
+    "matching": [
+        {
+            "granted": "*",
+            "ability": "posts.edit",
+            "matches": true
+        },
+        {
+            "granted": "*",
+            "ability": "line\nbreak",
+            "matches": true
+        },
+        {
+            "granted": "posts.*",
+            "ability": "posts.edit",
+            "matches": true
+        },
+        {
+            "granted": "posts.*",
+            "ability": "posts",
+            "matches": false
+        },
+        {
+            "granted": "posts.*",
+            "ability": "posts.comments.delete",
+            "matches": true
+        },
+        {
+            "granted": "posts.*.edit",
+            "ability": "posts.1.edit",
+            "matches": true
+        },
+        {
+            "granted": "posts.*.edit",
+            "ability": "posts.edit",
+            "matches": false
+        },
+        {
+            "granted": "*.edit",
+            "ability": "posts.edit",
+            "matches": true
+        },
+        {
+            "granted": "posts.edit",
+            "ability": "posts.edit",
+            "matches": true
+        },
+        {
+            "granted": "Posts.edit",
+            "ability": "posts.edit",
+            "matches": false
+        },
+        {
+            "granted": "posts.edit",
+            "ability": "posts.edit.all",
+            "matches": false
+        },
+        {
+            "granted": "a.b",
+            "ability": "axb",
+            "matches": false
+        },
+        {
+            "granted": "a+b",
+            "ability": "a+b",
+            "matches": true
+        },
+        {
+            "granted": "post?",
+            "ability": "posts",
+            "matches": false
+        },
+        {
+            "granted": "[a]",
+            "ability": "[a]",
+            "matches": true
+        },
+        {
+            "granted": "posts.*",
+            "ability": "posts.\nedit",
+            "matches": true
+        },
+        {
+            "granted": "é*",
+            "ability": "élan",
+            "matches": true
+        },
+        {
+            "granted": "",
+            "ability": "",
+            "matches": true
+        },
+        {
+            "granted": "",
+            "ability": "posts",
+            "matches": false
+        }
+    ],
+    "transitions": {
+        "pending": {
+            "pending": true,
+            "accepted": true,
+            "blocked": true
+        },
+        "accepted": {
+            "pending": false,
+            "accepted": true,
+            "blocked": true
+        },
+        "blocked": {
+            "pending": false,
+            "accepted": true,
+            "blocked": true
+        }
+    },
+    "rows": [
+        {
+            "id": 1,
+            "connector_type": "user",
+            "connector_id": 1,
+            "connectable_type": "team",
+            "connectable_id": 1,
+            "permissions": [
+                "posts.edit",
+                "comments.delete"
+            ],
+            "status": "accepted",
+            "meta": {
+                "role": "editor",
+                "nested": {
+                    "level": 2,
+                    "tags": [
+                        "a",
+                        "b"
+                    ]
+                }
+            },
+            "expires_at": "2026-10-12T08:00:00Z",
+            "created_at": "2026-10-02T08:00:00Z",
+            "updated_at": "2026-10-02T08:00:00Z",
+            "deleted_at": null
+        },
+        {
+            "id": 2,
+            "connector_type": "user",
+            "connector_id": 1,
+            "connectable_type": "team",
+            "connectable_id": 2,
+            "permissions": [],
+            "status": "pending",
+            "meta": null,
+            "expires_at": null,
+            "created_at": "2026-10-02T08:00:00Z",
+            "updated_at": "2026-10-02T08:00:00Z",
+            "deleted_at": null
+        },
+        {
+            "id": 3,
+            "connector_type": "user",
+            "connector_id": 1,
+            "connectable_type": "team",
+            "connectable_id": 3,
+            "permissions": [
+                "ignored.after.block"
+            ],
+            "status": "blocked",
+            "meta": null,
+            "expires_at": null,
+            "created_at": "2026-10-02T08:00:00Z",
+            "updated_at": "2026-10-02T08:00:00Z",
+            "deleted_at": null
+        },
+        {
+            "id": 4,
+            "connector_type": "user",
+            "connector_id": 2,
+            "connectable_type": "team",
+            "connectable_id": 1,
+            "permissions": [
+                "*"
+            ],
+            "status": "accepted",
+            "meta": {
+                "since": "now",
+                "extra": true
+            },
+            "expires_at": null,
+            "created_at": "2026-10-02T08:00:00Z",
+            "updated_at": "2026-10-02T08:00:00Z",
+            "deleted_at": null
+        },
+        {
+            "id": 5,
+            "connector_type": "user",
+            "connector_id": 2,
+            "connectable_type": "team",
+            "connectable_id": 2,
+            "permissions": [
+                "x"
+            ],
+            "status": "accepted",
+            "meta": null,
+            "expires_at": null,
+            "created_at": "2026-10-02T08:00:00Z",
+            "updated_at": "2026-10-02T08:00:00Z",
+            "deleted_at": "2026-10-02T08:00:00Z"
+        },
+        {
+            "id": 6,
+            "connector_type": "user",
+            "connector_id": 2,
+            "connectable_type": "team",
+            "connectable_id": 4,
+            "permissions": [
+                "y"
+            ],
+            "status": "accepted",
+            "meta": null,
+            "expires_at": "2026-10-02T13:00:00Z",
+            "created_at": "2026-10-02T08:00:00Z",
+            "updated_at": "2026-10-02T08:00:00Z",
+            "deleted_at": null
+        }
+    ],
+    "with_permission": [
+        {
+            "permission": "posts.comments.delete",
+            "grants": [
+                [
+                    "posts.comments.delete"
+                ],
+                [
+                    "posts.*"
+                ],
+                [
+                    "posts.comments.*"
+                ],
+                [
+                    "*"
+                ]
+            ]
+        },
+        {
+            "permission": "posts.edit",
+            "grants": [
+                [
+                    "posts.*"
+                ],
+                [
+                    "*"
+                ]
+            ]
+        },
+        {
+            "permission": "comments.x",
+            "grants": [
+                [
+                    "*"
+                ],
+                [
+                    "comments.*"
+                ]
+            ]
+        },
+        {
+            "permission": "posts",
+            "grants": [
+                [
+                    "*"
+                ]
+            ]
+        },
+        {
+            "permission": "*",
+            "grants": [
+                [
+                    "*"
+                ]
+            ]
+        }
+    ],
+    "cache_key": "Connector#user#1#Connectable#team#1",
+    "errors": {
+        "not_found": "No connection exists between [user:1] and [team:99].",
+        "transition": "A connection cannot move from [accepted] to [pending].",
+        "blocked": "The connection is blocked; only accept() may lift a block, not a move to [accepted].",
+        "missing_connectable": "No connectable model was provided. Call to() or between() before a terminal verb.",
+        "missing_connectables": "No connectables were provided. Call toMany() with at least one model before a bulk verb."
+    }
+}
