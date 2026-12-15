@@ -7,6 +7,8 @@ namespace RoundlyConsulting\Connections\Testing;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Collection;
+use RoundlyConsulting\Connections\Actions\GrantPermissions;
+use RoundlyConsulting\Connections\Actions\RevokePermissions;
 use RoundlyConsulting\Connections\ConnectionPermissions;
 use RoundlyConsulting\Connections\Contracts\Connectable;
 use RoundlyConsulting\Connections\DataTransferObjects\SyncResult;
@@ -18,7 +20,8 @@ use RoundlyConsulting\Connections\PendingConnection;
 /**
  * A PendingConnection that passes every verb through to the real builder (so
  * DB reads and writes work) and records it on the fake once it succeeds. Bulk
- * verbs record one operation per staged target.
+ * verbs record one operation per target they wrote: a skipped pair isn't recorded,
+ * and a failing target keeps the records of the ones before it.
  */
 final class RecordingPendingConnection extends PendingConnection
 {
@@ -149,33 +152,69 @@ final class RecordingPendingConnection extends PendingConnection
 
     public function disconnectAll(): void
     {
+        // The bulk disconnect skips a pair without a live connection: only the others are recorded.
+        $live = array_values(array_filter(
+            $this->connectables,
+            fn (Connectable $connectable): bool => $this->storedConnection($connectable) !== null,
+        ));
+
         parent::disconnectAll();
 
-        $this->recordEachTarget('disconnect');
+        foreach ($live as $connectable) {
+            $this->fake->record(new RecordedOperation('disconnect', $this->connector, $connectable));
+        }
     }
 
     /**
+     * Target by target, like the real grantAll() (not a transaction): a failing target keeps,
+     * and records, the grants before it.
+     *
      * @return Collection<int, Connection>
      */
     public function grantAll(string ...$permissions): Collection
     {
-        $connections = parent::grantAll(...$permissions);
+        if ($this->connectables === []) {
+            return parent::grantAll(...$permissions);
+        }
 
-        $this->recordEachTarget('grant', $permissions === [] ? $this->permissions ?? [] : array_values($permissions));
+        $permissions = $permissions === [] ? $this->permissions ?? [] : array_values($permissions);
+        $action = $this->container->make(GrantPermissions::class);
+        $results = new Collection;
 
-        return $connections;
+        foreach ($this->connectables as $connectable) {
+            $results->push($action->execute($this->connector, $connectable, ...$permissions));
+            $this->fake->record(new RecordedOperation('grant', $this->connector, $connectable, $permissions));
+        }
+
+        return $results;
     }
 
     /**
+     * Target by target, like the real revokeAll(): a pair without a live connection is skipped
+     * (and not recorded), and a failing target keeps, and records, the revokes before it.
+     *
      * @return Collection<int, Connection>
      */
     public function revokeAll(string ...$permissions): Collection
     {
-        $connections = parent::revokeAll(...$permissions);
+        if ($this->connectables === []) {
+            return parent::revokeAll(...$permissions);
+        }
 
-        $this->recordEachTarget('revoke', array_values($permissions));
+        $permissions = array_values($permissions);
+        $action = $this->container->make(RevokePermissions::class);
+        $results = new Collection;
 
-        return $connections;
+        foreach ($this->connectables as $connectable) {
+            if ($this->storedConnection($connectable) === null) {
+                continue;
+            }
+
+            $results->push($action->execute($this->connector, $connectable, ...$permissions));
+            $this->fake->record(new RecordedOperation('revoke', $this->connector, $connectable, $permissions));
+        }
+
+        return $results;
     }
 
     /**
@@ -199,15 +238,5 @@ final class RecordingPendingConnection extends PendingConnection
         $this->fake->record(new RecordedOperation($verb, $this->connector, $this->connectable));
 
         return $connection;
-    }
-
-    /**
-     * @param  list<string>  $permissions
-     */
-    private function recordEachTarget(string $verb, array $permissions = []): void
-    {
-        foreach ($this->connectables as $connectable) {
-            $this->fake->record(new RecordedOperation($verb, $this->connector, $connectable, $permissions));
-        }
     }
 }

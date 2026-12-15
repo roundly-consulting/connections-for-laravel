@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Event;
 use PHPUnit\Framework\AssertionFailedError;
 use RoundlyConsulting\Connections\ConnectionManager;
 use RoundlyConsulting\Connections\DataTransferObjects\SyncTarget;
+use RoundlyConsulting\Connections\Events\ConnectionPermissionsChanged;
 use RoundlyConsulting\Connections\Exceptions\ConnectionNotFound;
 use RoundlyConsulting\Connections\Facades\Connections;
 use RoundlyConsulting\Connections\Models\Connection;
@@ -416,4 +418,49 @@ test('a connect that only updates an existing connection is not recorded as an i
 
     $fake->assertConnected($user, $team);
     $fake->assertNothingInvited();
+});
+
+// 2026-12-15 chat review (Rust twin): the bulk verbs recorded every staged target, though they
+// skip a pair without a live connection, and nothing when a later target failed.
+test('bulk disconnect and revoke record only the targets they wrote', function (): void {
+    $fake = Connections::fake();
+
+    $user = User::create();
+    $connected = Team::create();
+    $stranger = Team::create();
+    Connections::between($user, $connected)->connect();
+
+    Connections::from($user)->toMany([$connected, $stranger])->revokeAll('x');
+    Connections::from($user)->toMany([$connected, $stranger])->disconnectAll();
+
+    $fake->assertRevoked($user, $connected, 'x');
+    $fake->assertDisconnected($user, $connected);
+    expect(array_filter(
+        $fake->recorded(),
+        fn (RecordedOperation $operation): bool => $operation->connectable?->is($stranger) === true,
+    ))->toBe([]);
+});
+
+test('a failing bulk grant records the targets it granted', function (): void {
+    $fake = Connections::fake();
+
+    $user = User::create();
+    $first = Team::create();
+    $failing = Team::create();
+    Connections::from($user)->toMany([$first, $failing])->connectAll();
+
+    Event::listen(
+        ConnectionPermissionsChanged::class,
+        function (ConnectionPermissionsChanged $event) use ($failing): void {
+            if ((string) $event->connection->connectable_id === (string) $failing->getKey()) {
+                throw new RuntimeException('listener failed');
+            }
+        },
+    );
+
+    expect(fn () => Connections::from($user)->toMany([$first, $failing])->grantAll('g'))
+        ->toThrow(RuntimeException::class);
+
+    expect($user->hasPermissionThroughConnection($first, 'g'))->toBeTrue();
+    $fake->assertGranted($user, $first, 'g');
 });

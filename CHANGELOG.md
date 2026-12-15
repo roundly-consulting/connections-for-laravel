@@ -10,6 +10,9 @@ All notable changes to `connections-for-laravel` are documented in this file. Th
 
 - A `ConnectionPermissionsChanged` listener reads the new permission set: the request cache is
   forgotten before the event, not only after the transaction.
+- The fake records bulk verbs per target written: `disconnectAll()` / `revokeAll()` skip pairs
+  without a live connection, and a failing `grantAll()` / `revokeAll()` keeps the records of the
+  targets before it.
 
 ## 2.1.0 - 2026-11-09
 
