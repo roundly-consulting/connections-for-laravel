@@ -29,19 +29,33 @@ final readonly class BlockConnection
      */
     public function execute(Connectable $connector, Connectable $connectable): Connection
     {
-        $connection = $this->findOrFail($connector, $connectable);
+        // Read under the row lock and written in the same transaction: of two concurrent calls,
+        // the second sees the first's write and changes nothing (no second event).
+        try {
+            /** @var array{Connection, bool} $written */
+            $written = $this->database()->transaction(function () use ($connector, $connectable): array {
+                $connection = $this->lockLive($connector, $connectable)
+                    ?? throw ConnectionNotFound::between($connector, $connectable);
 
-        if ($connection->isBlocked()) {
-            return $connection;
+                if ($connection->isBlocked()) {
+                    return [$connection, false];
+                }
+
+                $this->guardTransition($connection->status, ConnectionStatus::Blocked);
+
+                $connection->update(['status' => ConnectionStatus::Blocked]);
+
+                return [$connection, true];
+            });
+        } finally {
+            $this->invalidateCache($connector, $connectable);
         }
 
-        $this->guardTransition($connection->status, ConnectionStatus::Blocked);
+        [$connection, $changed] = $written;
 
-        $connection->update(['status' => ConnectionStatus::Blocked]);
-
-        $this->invalidateCache($connector, $connectable);
-
-        $this->dispatch(new ConnectionBlocked($connection));
+        if ($changed) {
+            $this->dispatch(new ConnectionBlocked($connection));
+        }
 
         return $connection;
     }

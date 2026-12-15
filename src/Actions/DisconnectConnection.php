@@ -9,6 +9,7 @@ use RoundlyConsulting\Connections\Actions\Concerns\ResolvesConnections;
 use RoundlyConsulting\Connections\Contracts\Connectable;
 use RoundlyConsulting\Connections\Events\ConnectionRemoved;
 use RoundlyConsulting\Connections\Exceptions\ConnectionNotFound;
+use RoundlyConsulting\Connections\Models\Connection;
 
 final readonly class DisconnectConnection
 {
@@ -22,11 +23,21 @@ final readonly class DisconnectConnection
      */
     public function execute(Connectable $connector, Connectable $connectable): void
     {
-        $connection = $this->findOrFail($connector, $connectable);
+        // Read under the row lock and trashed in the same transaction: of two concurrent calls,
+        // the second finds nothing to remove (no second event).
+        try {
+            /** @var Connection $connection */
+            $connection = $this->database()->transaction(function () use ($connector, $connectable): Connection {
+                $connection = $this->lockLive($connector, $connectable)
+                    ?? throw ConnectionNotFound::between($connector, $connectable);
 
-        $connection->delete();
+                $connection->delete();
 
-        $this->invalidateCache($connector, $connectable);
+                return $connection;
+            });
+        } finally {
+            $this->invalidateCache($connector, $connectable);
+        }
 
         $this->dispatch(new ConnectionRemoved($connection));
     }

@@ -13,6 +13,8 @@ All notable changes to `connections-for-laravel` are documented in this file. Th
 - The fake records bulk verbs per target written: `disconnectAll()` / `revokeAll()` skip pairs
   without a live connection, and a failing `grantAll()` / `revokeAll()` keeps the records of the
   targets before it.
+- Accept, block and disconnect read the pair under its row lock and write in one transaction: of
+  two concurrent calls on one pair only the first writes and dispatches its event.
 
 ## 2.1.0 - 2026-11-09
 
