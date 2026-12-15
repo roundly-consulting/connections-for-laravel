@@ -51,6 +51,10 @@ final readonly class GrantPermissions
 
             $connection->update(['permissions' => $next->toCollection()]);
 
+            // Forgotten before the event too: a listener must read the new set, not the
+            // request's cached answer. The forget after the transaction covers a rollback.
+            $this->invalidateCache($connector, $connectable);
+
             if ($previous !== $next->all()) {
                 $this->dispatch(new ConnectionPermissionsChanged($connection, $previous, $next->all()));
             }

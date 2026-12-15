@@ -4,6 +4,13 @@ All notable changes to `connections-for-laravel` are documented in this file. Th
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- A `ConnectionPermissionsChanged` listener reads the new permission set: the request cache is
+  forgotten before the event, not only after the transaction.
+
 ## 2.1.0 - 2026-11-09
 
 ### Added

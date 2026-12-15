@@ -38,6 +38,10 @@ final readonly class ClearPermissions
 
             $connection->update(['permissions' => []]);
 
+            // Forgotten before the event too: a listener must read the new set, not the
+            // request's cached answer. The forget after the transaction covers a rollback.
+            $this->invalidateCache($connector, $connectable);
+
             if ($previous !== []) {
                 $this->dispatch(new ConnectionPermissionsChanged($connection, $previous, []));
             }
