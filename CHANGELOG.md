@@ -6,6 +6,8 @@ All notable changes to `connections-for-laravel` are documented in this file. Th
 
 ## Unreleased
 
+## 2.1.1 - 2026-12-16
+
 ### Fixed
 
 - A `ConnectionPermissionsChanged` listener reads the new permission set: the request cache is
