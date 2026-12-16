@@ -36,6 +36,33 @@ function connectionsContract(string $name, string $actual): void
     expect($actual)->toBe((string) file_get_contents($path), "contract fixture [{$name}]");
 }
 
+/**
+ * Compares a fixture by content with object keys sorted: PostgreSQL and MySQL store a JSON
+ * column with their own key order, so only SQLite reproduces the fixture byte for byte.
+ */
+function connectionsContractUnordered(string $name, string $actual): void
+{
+    $path = __DIR__.'/../Fixtures/contract/'.$name;
+
+    expect(connectionsSortKeys(json_decode($actual, true, flags: JSON_THROW_ON_ERROR)))
+        ->toBe(connectionsSortKeys(json_decode((string) file_get_contents($path), true, flags: JSON_THROW_ON_ERROR)), "contract fixture [{$name}]");
+}
+
+function connectionsSortKeys(mixed $value): mixed
+{
+    if (! is_array($value)) {
+        return $value;
+    }
+
+    $value = array_map(connectionsSortKeys(...), $value);
+
+    if (! array_is_list($value)) {
+        ksort($value, SORT_STRING);
+    }
+
+    return $value;
+}
+
 /** @param array<mixed> $value */
 function connectionsContractJson(array $value): string
 {
@@ -200,7 +227,9 @@ it('matches the wire contract fixture', function (): void {
             'missing_connectables' => MissingConnectable::collection()->getMessage(),
         ];
 
-        connectionsContract('wire.json', connectionsContractJson([
+        $compare = DB::connection()->getDriverName() === 'sqlite' ? connectionsContract(...) : connectionsContractUnordered(...);
+
+        $compare('wire.json', connectionsContractJson([
             'matching' => $matching,
             'transitions' => $transitions,
             'rows' => $rows,
